@@ -1,25 +1,37 @@
-# Digital Banking System v0.1.0
+# Digital Banking System 2.0.0
 
-**Release status:** Draft only. This release has not been published or tagged.
+**Release:** v2.0.0, dated 2026-12-01
 
-Digital Banking System is a Java 17 and Spring Boot learning project that demonstrates account and transaction workflows using PostgreSQL, a Thymeleaf web interface, and Docker.
+**Status:** Tagged locally; not pushed or published as a GitHub Release.
+
+Digital Banking System is a Java 17 and Spring Boot learning project for account and transaction workflows, backed by PostgreSQL and presented through a JavaScript-enabled dashboard.
 
 ## Highlights
 
-- Create accounts with generated account numbers and select AMD, USD, or EUR.
-- Deposit funds, withdraw with PIN verification, and transfer between accounts.
-- Convert currencies using configured rates and review account transaction history.
-- View aggregate balances by currency and transfer counts.
-- Ask banking-related questions through an AI assistant backed by the OpenAI Responses API.
-- Run the application and PostgreSQL with Docker Compose. Adminer is available through the optional `tools` profile.
-- Use a GitHub Actions workflow that runs `mvn clean verify`, builds a Docker image, and can trigger a Render deployment on pushes to `main` when `RENDER_DEPLOY_HOOK_URL` is configured.
+- Migrated banking operations from MVC form submissions to JSON REST endpoints.
+- Updated the existing dashboard to call the API with JavaScript Fetch and render JSON results.
+- Added request/response DTOs, request validation, and JSON error responses with HTTP status codes.
+- Added Swagger UI and OpenAPI documentation for the REST API.
+- Kept account creation, deposits, PIN-verified withdrawals, transfers, transaction history, analytics, and currency conversion available through the dashboard and API.
+- Kept the AI assistant as an optional integration with the OpenAI Responses API.
+
+## API documentation
+
+- Swagger UI: `/swagger-ui/index.html`
+- OpenAPI specification: `/v3/api-docs`
+
+## Runtime
+
+The dashboard is available at `/`. Banking requests use JSON endpoints: `POST /api/accounts`, `POST /api/accounts/{accountNumber}/deposits`, `POST /api/accounts/{accountNumber}/withdrawals`, `POST /api/transfers`, `GET /api/accounts/{accountNumber}/transactions`, and `GET /api/analytics?currency=AMD`. The AI assistant uses `POST /api/ai/ask`.
+
+The configured Render URL is https://digital-banking-system-49ak.onrender.com/.
 
 ## Notes and limitations
 
-This is a learning and portfolio project, not production banking software. PIN codes are stored directly in the account entity, the application does not include a full authentication and authorization framework, and currency rates are configured in code rather than fetched from a live provider. Do not use it to store real customer data or process real money.
+This is a learning and portfolio project, not production banking software. Account PINs are stored as BCrypt hashes, but they remain four-digit credentials with low entropy. The application does not provide full user authentication or account ownership authorization. Currency conversion rates are configured in code and are not fetched from a live provider. Do not use it to store real customer data or process real money.
 
-## Version rationale
+The application can start without `OPENAI_API_KEY`; in that case banking features remain available and the AI endpoint reports that the assistant is unavailable.
 
-`v0.1.0` is proposed as a first pre-1.0 release: the repository contains a coherent working prototype, while its documented security and operational limitations make a stable `v1.0.0` claim premature. The Maven project version is aligned to `0.1.0` for this draft. No Git tag or remote release has been created.
+## Verification
 
-The AI assistant requires `OPENAI_API_KEY` at application startup; the service currently fails to initialize when the key is missing.
+The release commit was verified with `mvn -B verify`. The suite reported 20 tests, with no failures, errors, or skipped tests.
