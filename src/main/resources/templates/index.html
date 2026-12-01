@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -160,8 +160,7 @@
             <div class="date-chip">✦ &nbsp; Secure demo workspace</div>
         </section>
 
-        <div th:if="${message}" class="notice success" th:text="${message}"></div>
-        <div th:if="${error}" class="notice error" th:text="${error}"></div>
+        <div id="feedback" class="notice" role="status" hidden></div>
 
         <section class="hero-card">
             <div class="hero-copy">
@@ -182,7 +181,7 @@
                     <div class="panel-icon">＋</div>
                     <div><h3>Open a new account</h3><p>Create an account in a few steps</p></div>
                 </div>
-                <form action="/account/create" method="post">
+                <form action="/api/accounts" method="post" data-bank-operation="create-account">
                     <div class="field-grid">
                         <div class="field full"><label for="ownerName">ACCOUNT HOLDER</label><input id="ownerName" type="text" name="ownerName" placeholder="Full name" autocomplete="name" required></div>
                         <div class="field"><label for="newPin">4-DIGIT PIN</label><input id="newPin" type="password" name="pinCode" placeholder="••••" inputmode="numeric" maxlength="4" required></div>
@@ -198,7 +197,7 @@
                     <div class="panel-icon">↓</div>
                     <div><h3>Deposit funds</h3><p>Add money to an existing account</p></div>
                 </div>
-                <form action="/account/deposit" method="post">
+                <form action="/api/accounts/deposits" method="post" data-bank-operation="deposit">
                     <div class="field-grid">
                         <div class="field full"><label for="depositAccount">ACCOUNT NUMBER</label><input id="depositAccount" type="text" name="accountNumber" placeholder="Enter account number" required></div>
                         <div class="field full"><label for="depositAmount">DEPOSIT AMOUNT</label><input id="depositAmount" type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required></div>
@@ -212,7 +211,7 @@
                     <div class="panel-icon">↑</div>
                     <div><h3>Withdraw funds</h3><p>PIN verification is required</p></div>
                 </div>
-                <form action="/account/withdraw" method="post">
+                <form action="/api/accounts/withdrawals" method="post" data-bank-operation="withdraw">
                     <div class="field-grid">
                         <div class="field full"><label for="withdrawAccount">ACCOUNT NUMBER</label><input id="withdrawAccount" type="text" name="accountNumber" placeholder="Enter account number" required></div>
                         <div class="field"><label for="withdrawPin">4-DIGIT PIN</label><input id="withdrawPin" type="password" name="pinCode" placeholder="••••" inputmode="numeric" maxlength="4" required></div>
@@ -227,7 +226,7 @@
                     <div class="panel-icon">⇄</div>
                     <div><h3>Transfer money</h3><p>Send funds between accounts</p></div>
                 </div>
-                <form action="/account/transfer" method="post">
+                <form action="/api/transfers" method="post" data-bank-operation="transfer">
                     <div class="field-grid">
                         <div class="field full"><label for="senderNumber">FROM ACCOUNT</label><input id="senderNumber" type="text" name="senderNumber" placeholder="Sender account number" required></div>
                         <div class="field full"><label for="receiverNumber">TO ACCOUNT</label><input id="receiverNumber" type="text" name="receiverNumber" placeholder="Receiver account number" required></div>
@@ -243,24 +242,16 @@
                     <div class="panel-icon">▤</div>
                     <div><h3>Transaction statement</h3><p>Review the activity linked to an account</p></div>
                 </div>
-                <form class="inline-form" action="/account/statement" method="get">
+                <form class="inline-form" action="/api/accounts/transactions" method="get" data-bank-operation="statement">
                     <div class="field"><label for="statementAccount">ACCOUNT NUMBER</label><input id="statementAccount" type="text" name="accountNumber" placeholder="Enter account number" required></div>
                     <button class="primary-btn" type="submit">View statement <span>→</span></button>
                 </form>
-                <div th:if="${transactions}">
-                    <div class="result-line" th:text="'Transaction history · ' + ${targetAccount}"></div>
+                <div id="statementResults" hidden>
+                    <div id="statementTitle" class="result-line"></div>
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>Type</th><th>Amount</th><th>Sender</th><th>Receiver</th><th>Date &amp; time</th></tr></thead>
-                            <tbody>
-                            <tr th:each="tx : ${transactions}">
-                                <td th:text="${tx.type}"></td>
-                                <td th:text="${tx.amount}"></td>
-                                <td th:text="${tx.senderAccountNumber}"></td>
-                                <td th:text="${tx.receiverAccountNumber}"></td>
-                                <td th:text="${tx.timestamp}"></td>
-                            </tr>
-                            </tbody>
+                            <tbody id="transactionRows"></tbody>
                         </table>
                     </div>
                 </div>
@@ -271,11 +262,11 @@
                     <div class="panel-icon">◈</div>
                     <div><h3>Bank analytics</h3><p>Explore aggregate balances and transfer activity</p></div>
                 </div>
-                <form class="inline-form" action="/analytics" method="get">
+                <form class="inline-form" action="/api/analytics" method="get" data-bank-operation="analytics">
                     <div class="field"><label for="analyticsCurrency">CURRENCY</label><select id="analyticsCurrency" name="currency"><option value="AMD">AMD — Armenian Dram</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option></select></div>
                     <button class="primary-btn" type="submit">Show analytics <span>→</span></button>
                 </form>
-                <div th:if="${analyticsResult}" class="result-line" th:text="${analyticsResult}"></div>
+                <div id="analyticsResult" class="result-line" hidden></div>
             </article>
 
             <article class="panel wide-panel ai-panel">
@@ -295,6 +286,123 @@
 </div>
 
 <script>
+    const feedback = document.getElementById("feedback");
+
+    function showFeedback(message, success) {
+        feedback.textContent = message;
+        feedback.className = success ? "notice success" : "notice error";
+        feedback.hidden = false;
+    }
+
+    async function requestJson(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+        });
+        const text = await response.text();
+        let body;
+        try {
+            body = text ? JSON.parse(text) : {};
+        } catch {
+            body = { message: text };
+        }
+        if (!response.ok) {
+            throw new Error(body.message || `Request failed (${response.status})`);
+        }
+        return body;
+    }
+
+    document.querySelectorAll("form[data-bank-operation]").forEach(form => {
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const values = Object.fromEntries(new FormData(form).entries());
+            const button = form.querySelector("button[type=submit]");
+            if (button) button.disabled = true;
+
+            try {
+                let result;
+                switch (form.dataset.bankOperation) {
+                    case "create-account":
+                        result = await requestJson("/api/accounts", {
+                            method: "POST",
+                            body: JSON.stringify({
+                                ownerName: values.ownerName,
+                                pinCode: values.pinCode,
+                                initialBalance: values.initialBalance,
+                                currency: values.currency
+                            })
+                        });
+                        form.reset();
+                        showFeedback(`${result.message}. Account number: ${result.accountNumber}`, true);
+                        break;
+                    case "deposit":
+                        result = await requestJson(`/api/accounts/${encodeURIComponent(values.accountNumber)}/deposits`, {
+                            method: "POST", body: JSON.stringify({ amount: values.amount })
+                        });
+                        showFeedback(result.message, true);
+                        form.reset();
+                        break;
+                    case "withdraw":
+                        result = await requestJson(`/api/accounts/${encodeURIComponent(values.accountNumber)}/withdrawals`, {
+                            method: "POST", body: JSON.stringify({ pinCode: values.pinCode, amount: values.amount })
+                        });
+                        showFeedback(result.message, true);
+                        form.reset();
+                        break;
+                    case "transfer":
+                        result = await requestJson("/api/transfers", {
+                            method: "POST",
+                            body: JSON.stringify({
+                                senderNumber: values.senderNumber,
+                                receiverNumber: values.receiverNumber,
+                                pinCode: values.pinCode,
+                                amount: values.amount
+                            })
+                        });
+                        showFeedback(result.message, true);
+                        form.reset();
+                        break;
+                    case "statement": {
+                        const accountNumber = values.accountNumber;
+                        result = await requestJson(`/api/accounts/${encodeURIComponent(accountNumber)}/transactions`, {
+                            method: "GET", headers: {}
+                        });
+                        document.getElementById("statementTitle").textContent = `Transaction history · ${result.accountNumber}`;
+                        const rows = document.getElementById("transactionRows");
+                        rows.replaceChildren();
+                        result.transactions.forEach(transaction => {
+                            const row = document.createElement("tr");
+                            [transaction.type, transaction.amount, transaction.senderAccountNumber || "—",
+                                transaction.receiverAccountNumber || "—", transaction.timestamp]
+                                .forEach(value => {
+                                    const cell = document.createElement("td");
+                                    cell.textContent = value;
+                                    row.appendChild(cell);
+                                });
+                            rows.appendChild(row);
+                        });
+                        document.getElementById("statementResults").hidden = false;
+                        showFeedback(`Loaded ${result.transactions.length} transaction(s).`, true);
+                        break;
+                    }
+                    case "analytics":
+                        result = await requestJson(`/api/analytics?currency=${encodeURIComponent(values.currency)}`, {
+                            method: "GET", headers: {}
+                        });
+                        const analytics = document.getElementById("analyticsResult");
+                        analytics.textContent = `Total balance in ${result.currency}: ${result.totalBalance} | Total transfers: ${result.transferCount}`;
+                        analytics.hidden = false;
+                        showFeedback("Analytics loaded.", true);
+                        break;
+                }
+            } catch (error) {
+                showFeedback(error.message, false);
+            } finally {
+                if (button) button.disabled = false;
+            }
+        });
+    });
+
     const askAiButton = document.getElementById("askAiButton");
     const aiQuestion = document.getElementById("aiQuestion");
     const aiResponse = document.getElementById("aiResponse");

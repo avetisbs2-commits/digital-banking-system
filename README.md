@@ -1,270 +1,178 @@
-# Digital Banking System
+# Digital Banking System 2.0.0
 
-A Java backend project built with **Spring Boot**, **PostgreSQL**, and **Docker**. The application provides account management, deposits, withdrawals, transfers, transaction history, analytics, currency conversion, and an AI-powered banking assistant through the OpenAI API.
+Java 17 / Spring Boot demo application for account operations, transfers, transaction history, analytics, and an optional OpenAI assistant. Version 2.0 moves banking operations from form-post MVC handlers to a JSON REST API used by the JavaScript dashboard.
 
-This repository demonstrates practical backend engineering concepts: layered architecture, REST endpoints, relational persistence with Spring Data JPA, transactional business operations, external API integration, containerization, and CI/CD with GitHub Actions.
-
-> **Project context:** Personal learning and portfolio project. It is not a production banking system and must not be used for real financial transactions.
-
-## Features
-
-- Create bank accounts with a generated account number.
-- Deposit and withdraw funds.
-- Transfer money between accounts.
-- Convert between AMD, USD, and EUR using configured exchange rates.
-- View an account's transaction statement.
-- Display basic banking analytics, including total balances by currency and transfer counts.
-- Ask banking-related questions through the AI Banking Assistant.
-- Persist accounts and transactions in PostgreSQL.
-- Use a redesigned, responsive banking dashboard with dedicated panels for account and transaction operations.
-
-## Engineering Highlights
-
-The project brings together several backend engineering concepts in one application:
-
-- **Layered design:** separates HTTP handling, business logic, persistence, and presentation.
-- **Transactional operations:** uses `@Transactional` for banking operations that update balances and transaction records.
-- **Data access:** uses Spring Data JPA repositories and Hibernate entity mapping with PostgreSQL.
-- **Query-oriented indexing:** defines composite indexes for sender/receiver account numbers and transaction timestamps to support account-history lookups ordered by time.
-- **External service integration:** calls the OpenAI Responses API from the backend using Spring's `RestClient`.
-- **Containerized environment:** provides Docker and Docker Compose configuration for the application and database.
-- **Automated workflow:** uses GitHub Actions to verify the Maven build, build a Docker image, and trigger deployment to Render.
-
-These are implementation details of the current project, not claims of production-grade banking security or scalability.
+> This is a learning and portfolio project. It is not production banking software and must not be used to store real customer data or process real money.
 
 ## Architecture
 
-The application uses a **layered monolithic architecture**. The web interface and REST endpoint are served by one Spring Boot application.
+The application is a layered Spring Boot monolith. The browser loads a Thymeleaf dashboard and uses JavaScript `fetch` to call REST endpoints. Controllers validate HTTP input and map requests to response DTOs; `BankService` owns banking rules; Spring Data JPA repositories persist entities in PostgreSQL.
 
 ```text
-                 Browser
-                    |
-                    v
-        Thymeleaf UI (index.html)
-                    |
-                    v
-             WebController
-                    |
-                    v
-               BankService
-                    |
-          +---------+---------+
-          |                   |
-          v                   v
-   AccountRepository   TransactionRepository
-          |                   |
-          +---------+---------+
-                    |
-                    v
-                PostgreSQL
-
-
-       AI Assistant (separate request flow)
-
- Browser JavaScript
-        |
-        | POST /api/ai/ask
-        v
-    AiController
-        |
-        v
-     AiService
-        |
-        | HTTPS / OpenAI Responses API
-        v
-     OpenAI API
+Browser
+  ├── Thymeleaf dashboard (HTML/CSS)
+  ├── JavaScript Fetch API ── JSON ──> WebController ──> BankService
+  │                                              ├── AccountRepository ──┐
+  │                                              └── TransactionRepository
+  │                                                                     v
+  │                                                                 PostgreSQL
+  └── POST /api/ai/ask ──> AiController ──> AiService ──HTTPS──> OpenAI Responses API
 ```
 
-### Main layers
+The dashboard page itself is still rendered by Thymeleaf at `GET /`; banking actions use JSON REST endpoints. `AiController` remains a separate REST controller.
 
-| Layer | Responsibility |
-|---|---|
-| Controller | Handles incoming web form submissions and REST requests. |
-| Service | Contains banking rules, validation, transfers, currency conversion, analytics, and AI API integration. |
-| Repository | Uses Spring Data JPA to query and persist entities. |
-| Model | Defines the account, transaction, currency, and transaction-type domain objects. |
-| View | Renders the banking interface with Thymeleaf. |
+## Technologies
 
-Banking operations are coordinated by `BankService`. Methods that modify account balances and transaction records use Spring's `@Transactional` annotation so the related database changes participate in one transaction.
+- Java 17 and Spring Boot 3.2.5
+- Spring Web / Spring MVC, Spring Data JPA, Hibernate, Jakarta Bean Validation
+- PostgreSQL and the PostgreSQL JDBC driver
+- Thymeleaf for the dashboard HTML; browser JavaScript and Fetch API for JSON communication
+- springdoc-openapi for Swagger UI and OpenAPI documentation
+- Spring `RestClient` for the optional OpenAI Responses API integration
+- Maven, Docker, Docker Compose, GitHub Actions, and Render
 
-## Technology Stack
+## Banking REST API
 
-### Backend
+All banking request and response bodies below use JSON. Request DTO validation returns HTTP 400 with a JSON `message` when required fields, amounts, currency, or the four-digit PIN are invalid. PINs and PIN hashes are never included in success responses.
 
-- **Java 17**
-- **Spring Boot 3.2.5**
-- Spring Web / Spring MVC
-- Spring Data JPA
-- Hibernate ORM (provided by the Spring Data JPA starter)
-- Thymeleaf
-- Spring Framework `RestClient` for outbound HTTP requests
-- Jackson for parsing the AI API response
-- Spring Boot configuration for environment variables and an optional local .env file
+| Method | Endpoint | Description | Success |
+|---|---|---|---|
+| `POST` | `/api/accounts` | Create an account | `201 Created` |
+| `POST` | `/api/accounts/{accountNumber}/deposits` | Deposit funds | `200 OK` |
+| `POST` | `/api/accounts/{accountNumber}/withdrawals` | Withdraw after PIN verification | `200 OK` |
+| `POST` | `/api/transfers` | Transfer funds between accounts | `200 OK` |
+| `GET` | `/api/accounts/{accountNumber}/transactions` | Get account transaction history | `200 OK` |
+| `GET` | `/api/analytics?currency=AMD` | Get total balance in a currency and transfer count | `200 OK` |
 
-### Database
+The existing AI endpoint remains available:
 
-- **PostgreSQL**
-- JPA entities are mapped to the `accounts` and `transactions` tables.
-- Hibernate schema management is configured with `spring.jpa.hibernate.ddl-auto=update`.
-
-### Frontend
-
-- HTML, CSS, and JavaScript
-- Thymeleaf server-side templates
-- Responsive dashboard layout with mobile breakpoints
-
-### Build, Testing, and DevOps
-
-- **Apache Maven** for dependency management and builds
-- Spring Boot Maven Plugin
-- Spring Boot Starter Test (JUnit 5, Mockito, and Spring test support)
-- **Docker** for containerizing the application
-- **Docker Compose** for running the application and PostgreSQL together
-- **GitHub Actions** for CI/CD
-- **Render** deployment triggered through a deploy hook
-- **Adminer** as an optional database administration tool in Docker Compose
-
-### AI Integration
-
-- OpenAI Responses API
-- Spring Framework `RestClient`
-- API key supplied through the `OPENAI_API_KEY` environment variable or a local `.env` file
-- The API key is optional for the banking application; without it, only the AI assistant is unavailable.
-
-The AI integration is implemented in `AiController` and `AiService`. The browser sends a question to the application's backend; the backend makes the external API request and returns the generated text.
-
-## Project Structure
-
-```text
-digital-banking-system/
-├── .github/
-│   └── workflows/
-│       └── ci-cd.yml
-├── src/
-│   ├── main/
-│   │   ├── java/com/bank/
-│   │   │   ├── controller/
-│   │   │   │   ├── AiController.java
-│   │   │   │   └── WebController.java
-│   │   │   ├── exception/
-│   │   │   ├── model/
-│   │   │   │   ├── AccountEntity.java
-│   │   │   │   ├── TransactionEntity.java
-│   │   │   │   ├── Currency.java
-│   │   │   │   └── TransactionType.java
-│   │   │   ├── repository/
-│   │   │   │   ├── AccountRepository.java
-│   │   │   │   └── TransactionRepository.java
-│   │   │   ├── service/
-│   │   │   │   ├── AiService.java
-│   │   │   │   └── BankService.java
-│   │   │   └── DigitalBankingApplication.java
-│   │   └── resources/
-│   │       ├── templates/
-│   │       │   └── index.html
-│   │       └── application.properties
-│   └── test/
-├── compose.yaml
-├── Dockerfile
-└── pom.xml
-```
-
-## Main Application Routes
-
-| Method | Route | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Displays the banking interface. |
-| POST | `/account/create` | Creates a bank account. |
-| POST | `/account/deposit` | Deposits funds into an account. |
-| POST | `/account/withdraw` | Withdraws funds after PIN validation. |
-| POST | `/account/transfer` | Transfers funds between accounts. |
-| GET | `/account/statement?accountNumber=...` | Displays an account's transaction history. |
-| GET | `/analytics?currency=AMD` | Displays total balance for a currency and the transfer count. |
-| POST | `/api/ai/ask` | Sends a question to the AI Banking Assistant. |
+| `POST` | `/api/ai/ask` | Ask the optional AI assistant; returns answer text, `400` for an empty question, or `503` when the API key is missing. |
 
-### AI request example
+The dashboard is served at `GET /` as HTML.
+
+### JSON examples
+
+Create an account:
 
 ```http
-POST /api/ai/ask
+POST /api/accounts
 Content-Type: application/json
+```
 
+```json
 {
-  "question": "What is the difference between AMD and USD?"
+  "ownerName": "Test User",
+  "pinCode": "4826",
+  "initialBalance": 100.00,
+  "currency": "AMD"
 }
 ```
 
-## Database Design and Indexing
+Example response (`201`):
 
-The `transactions` table defines two composite indexes through JPA's `@Table(indexes = ...)` mapping:
-
-| Index | Columns | Intended query pattern |
-|---|---|---|
-| `idx_transactions_sender_timestamp` | `sender_account_number, timestamp` | Find transactions sent by an account and retrieve recent records first. |
-| `idx_transactions_receiver_timestamp` | `receiver_account_number, timestamp` | Find transactions received by an account and retrieve recent records first. |
-
-The transaction-history repository query filters by sender or receiver account number and sorts by timestamp descending. The indexes are intended to help PostgreSQL locate the relevant account records and support the time ordering. The actual execution plan depends on table size, data distribution, and PostgreSQL's cost estimates; index creation alone does not guarantee a faster query in every environment.
-
-## Database Model
-
-### Account
-
-The `AccountEntity` class maps to the `accounts` table and stores:
-
-- Database ID
-- Account number
-- Owner name
-- PIN code
-- Balance
-- Currency
-
-### Transaction
-
-The `TransactionEntity` class maps to the `transactions` table and stores:
-
-- Transaction ID
-- Sender account number
-- Receiver account number
-- Amount
-- Timestamp
-- Transaction type (`TRANSFER`, `DEPOSIT`, or `WITHDRAW`)
-
-Repositories extend `JpaRepository`. Custom repository methods provide account lookup, account existence checks, balance aggregation, transaction history, and transaction counts.
-
-## Getting Started
-
-### Prerequisites
-
-- Java 17
-- Maven 3.9+
-- PostgreSQL 17 (for a local, non-Docker run)
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/avetisbs2-commits/digital-banking-system.git
-cd digital-banking-system
+```json
+{
+  "accountNumber": "AM1234567890",
+  "ownerName": "Test User",
+  "balance": 100.00,
+  "currency": "AMD",
+  "message": "Account created successfully"
+}
 ```
 
-### 2. Configure environment variables
+Deposit:
 
-Create a local `.env` file in the project root. Do not commit this file or share real API keys or database passwords.
+```http
+POST /api/accounts/AM1234567890/deposits
+Content-Type: application/json
+```
+
+```json
+{ "amount": 25.00 }
+```
+
+Example response:
+
+```json
+{ "message": "Deposit completed successfully" }
+```
+
+Withdrawal:
+
+```http
+POST /api/accounts/AM1234567890/withdrawals
+Content-Type: application/json
+```
+
+```json
+{ "pinCode": "4826", "amount": 10.00 }
+```
+
+Transfer:
+
+```http
+POST /api/transfers
+Content-Type: application/json
+```
+
+```json
+{
+  "senderNumber": "AM1234567890",
+  "receiverNumber": "AM1234567891",
+  "pinCode": "4826",
+  "amount": 10.00
+}
+```
+
+Statement response shape:
+
+```json
+{
+  "accountNumber": "AM1234567890",
+  "transactions": [
+    {
+      "transactionId": 1,
+      "senderAccountNumber": null,
+      "receiverAccountNumber": "AM1234567890",
+      "amount": 25.00,
+      "timestamp": "2026-12-01T10:15:30",
+      "type": "DEPOSIT"
+    }
+  ]
+}
+```
+
+Analytics response shape:
+
+```json
+{ "currency": "AMD", "totalBalance": 100.00, "transferCount": 3 }
+```
+
+Typical error statuses are `400 Bad Request` for invalid input/business rules, `401 Unauthorized` for failed PIN verification, `404 Not Found` for a missing account, and `409 Conflict` for insufficient funds. Error responses use `{ "message": "..." }`.
+
+## API documentation
+
+When the application is running:
+
+- Swagger UI: [`/swagger-ui/index.html`](https://digital-banking-system-49ak.onrender.com/swagger-ui/index.html)
+- OpenAPI JSON: [`/v3/api-docs`](https://digital-banking-system-49ak.onrender.com/v3/api-docs)
+
+## Run locally
+
+Prerequisites: Java 17, Maven 3.9+, and PostgreSQL 17 (or Docker Compose).
+
+The default datasource expects a PostgreSQL database named `digital_bank_db` at `localhost:5432`, with username `postgres`. Configure `LOCAL_DB_PASSWORD` in the environment or an untracked root `.env` file. `OPENAI_API_KEY` is optional; without it banking endpoints remain available and the AI endpoint returns `503`.
+
+Example `.env` entries (use your own local values; do not commit secrets):
 
 ```dotenv
 LOCAL_DB_PASSWORD=your_local_postgres_password
 OPENAI_API_KEY=your_openai_api_key
 ```
 
-The OPENAI_API_KEY entry is optional; omit it to run banking features without the AI assistant.
-
-For Docker Compose, also provide:
-
-```dotenv
-DB_PASSWORD=your_postgres_password
-```
-
-The default local database configuration expects PostgreSQL at `localhost:5432`, with a database named `digital_bank_db` and username `postgres`. Create the database before starting the application, or adjust the datasource environment variables.
-
-### 3. Run the application
+Start the app:
 
 ```bash
 mvn spring-boot:run
@@ -272,55 +180,40 @@ mvn spring-boot:run
 
 Open [http://localhost:8080](http://localhost:8080).
 
-### Run with Docker Compose
-
-Docker Compose starts the Spring Boot application and PostgreSQL:
+Run PostgreSQL and the app with Docker Compose by setting `DB_PASSWORD` and running:
 
 ```bash
 docker compose up --build
 ```
 
-To start the optional Adminer database UI as well:
+Adminer can be included with `docker compose --profile tools up --build`.
 
-```bash
-docker compose --profile tools up --build
-```
-
-When enabled, Adminer is available at [http://localhost:8091](http://localhost:8091).
-
-## CI/CD
-
-The GitHub Actions workflow at `.github/workflows/ci-cd.yml` runs on pushes and pull requests targeting `main`.
-
-1. **Build and Test** — checks out the repository, configures Temurin Java 17, and runs `mvn clean verify`.
-2. **Docker Build** — builds the Docker image after the build-and-test job succeeds.
-3. **Deploy** — on pushes to `main`, triggers a Render deployment using the `RENDER_DEPLOY_HOOK_URL` GitHub Actions secret.
-
-The workflow builds the Docker image but does not publish it to a container registry.
-
-## Configuration
-
-The main application configuration is in `src/main/resources/application.properties`.
+### Configuration variables
 
 | Variable | Purpose |
 |---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL for PostgreSQL. |
-| `SPRING_DATASOURCE_USERNAME` | PostgreSQL username. |
-| `SPRING_DATASOURCE_PASSWORD` | PostgreSQL password. |
-| `LOCAL_DB_PASSWORD` | Local database password fallback. |
-| `PORT` | HTTP port; defaults to `8080`. |
-| `OPENAI_API_KEY` | API key used by the AI Banking Assistant. |
-| `DB_PASSWORD` | PostgreSQL password used by Docker Compose. |
+| `SPRING_DATASOURCE_URL` | Optional JDBC URL override |
+| `SPRING_DATASOURCE_USERNAME` | Optional database username override |
+| `SPRING_DATASOURCE_PASSWORD` | Optional database password override |
+| `LOCAL_DB_PASSWORD` | Local password fallback |
+| `DB_PASSWORD` | Docker Compose PostgreSQL password |
+| `PORT` | HTTP port; defaults to 8080 |
+| `OPENAI_API_KEY` | Optional AI assistant key |
 
-## Current Limitations and Security Notes
+The optional `.env` import uses Spring configuration. No API key or database password belongs in source control.
 
-This repository is a learning project and should not be used to store real customer data or process real money.
+## Deployment
 
-- Account PINs are stored as BCrypt hashes. On startup, existing four-digit plaintext PIN values are converted in place; unexpected stored formats stop startup without exposing the value. Four-digit PINs remain low-entropy credentials and do not replace user authentication.
-- The application does not currently include a full authentication and authorization framework such as Spring Security.
-- Currency exchange rates are currently defined in application code and are not fetched from a live exchange-rate provider.
-- The application does not implement the full security, compliance, auditing, and operational controls required of a real banking system.
+The configured Render deployment URL is [https://digital-banking-system-49ak.onrender.com/](https://digital-banking-system-49ak.onrender.com/). GitHub Actions triggers Render through `RENDER_DEPLOY_HOOK_URL` after successful test, build, and Docker build jobs on pushes to `main`.
 
-## License
+## Data and security notes
 
-No license file is currently included in this repository. All rights are reserved by default unless a license is added.
+- Accounts and transactions are persisted with Spring Data JPA. Hibernate uses `spring.jpa.hibernate.ddl-auto=update`; transaction history has sender/time and receiver/time indexes.
+- Account PINs are stored as BCrypt hashes. Startup migration hashes legacy four-digit PINs in place and stops without exposing values if a stored value has an unsupported format. The four-digit PIN format has low entropy.
+- Failed PIN attempts are counted and the PIN path is temporarily locked after repeated failures.
+- The app does not implement full user authentication or account ownership authorization. It is not suitable for real customer data or financial transactions.
+- Currency conversion rates are fixed in application code, not fetched from a live provider.
+
+## CI
+
+GitHub Actions runs a dedicated Test job with `mvn -B verify`, then a Build job, then Docker image build. The Render deploy job depends on those jobs succeeding. The Docker image is built but not pushed to a container registry.

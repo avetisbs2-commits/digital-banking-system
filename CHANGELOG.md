@@ -1,24 +1,33 @@
 # Changelog
 
-All notable project changes are recorded here. Entries are based on the repository history and current implementation.
+Notable changes to Digital Banking System. This changelog records verified repository functionality; it is not a statement that the application is production-ready.
 
-## Draft for v0.1.0 (not published)
-
-### Added
-- Account creation with generated account numbers, PIN validation, and AMD, USD, or EUR balances.
-- Deposits, PIN-checked withdrawals, account-to-account transfers, and transaction statements.
-- Configured currency conversion between AMD, USD, and EUR, plus aggregate balance and transfer-count analytics.
-- An AI Banking Assistant endpoint backed by the OpenAI Responses API.
-- PostgreSQL persistence with Spring Data JPA and transaction-history indexes for sender and receiver account lookups.
-- Docker and Docker Compose configuration for the application and PostgreSQL, with optional Adminer.
-- A GitHub Actions workflow to run Maven verification, build a Docker image, and trigger a Render deployment on pushes to `main` when the required secret is configured.
-- Project documentation and a redesigned banking dashboard.
+## [2.0.0] - 2026-12-01
 
 ### Changed
-- Aligned the Maven project version with the proposed `0.1.0` release draft.
-- Renamed the domain models to `AccountEntity` and `TransactionEntity`.
-- Updated PostgreSQL configuration for deployment and environment-based settings.
 
-### Notes
-- This is a proposed initial pre-1.0 release based on history from 2026-10-19 through 2026-11-23. No Git tag or published release was found during preparation.
-- This project is a learning prototype. It stores PIN codes directly and does not include an authentication and authorization framework; it is not suitable for real financial transactions.
+- Migrated banking operations from form-post MVC handlers to JSON REST endpoints while keeping the existing dashboard page available at `/`.
+- Updated the dashboard to use JavaScript Fetch API requests and JSON responses for account creation, deposits, withdrawals, transfers, transaction history, and analytics.
+- Introduced request and response DTOs, Jakarta validation for banking request bodies, and JSON error responses with HTTP status mapping.
+- Documented the banking and AI REST endpoints with springdoc Swagger UI and OpenAPI.
+- Set the Maven project version to `2.0.0`.
+
+## [0.1.0]
+
+### Added
+
+- Account creation, deposits, PIN-verified withdrawals, account transfers, transaction statements, currency conversion, and balance/transfer analytics.
+- Optional AI Banking Assistant integration using the OpenAI Responses API; banking functions work without `OPENAI_API_KEY`.
+- PostgreSQL persistence using Spring Data JPA and transaction history indexes.
+- Docker and Docker Compose configuration, plus a GitHub Actions workflow for test, build, Docker build, and Render deployment.
+- BCrypt PIN storage, failed-attempt lockout, and an in-place startup conversion for supported legacy four-digit PINs.
+
+### Changed
+
+- Renamed domain models to `AccountEntity` and `TransactionEntity`.
+- Added a redesigned responsive dashboard and project documentation.
+
+### Limitations
+
+- This is a learning project, not production banking software. It does not implement full user authentication or account ownership authorization.
+- PINs remain four digits and therefore have low entropy; fixed currency conversion rates are configured in application code.
