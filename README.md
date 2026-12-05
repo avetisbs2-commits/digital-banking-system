@@ -1,6 +1,6 @@
-# Digital Banking System 2.0.0
+# Digital Banking System 2.1.0
 
-Java 17 / Spring Boot demo application for account operations, transfers, transaction history, analytics, and an optional OpenAI assistant. Version 2.0 moves banking operations from form-post MVC handlers to a JSON REST API used by the JavaScript dashboard.
+Java 17 / Spring Boot demo application for account operations, transfers, transaction history, analytics, and an optional OpenAI assistant. Version 2.0 introduced the JSON REST API used by the dashboard. Version 2.1.0 refreshes the dashboard with a responsive banking interface while keeping the existing API and banking workflows.
 
 > This is a learning and portfolio project. It is not production banking software and must not be used to store real customer data or process real money.
 

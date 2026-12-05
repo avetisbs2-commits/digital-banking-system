@@ -3,182 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101b2d">
+    <meta name="theme-color" content="#123d3a">
     <title>Digital Bank — Modern Banking</title>
-    <style>
-        :root {
-            color-scheme: light;
-            --navy: #101b2d;
-            --navy-soft: #192941;
-            --ink: #172338;
-            --muted: #718096;
-            --paper: #f4f6f8;
-            --white: #ffffff;
-            --line: #e7ebf0;
-            --yellow: #f5c84c;
-            --yellow-dark: #e3b42f;
-            --green: #18865b;
-            --red: #c84b4b;
-            --radius: 18px;
-            --shadow: 0 12px 35px rgba(22, 36, 57, .07);
-        }
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            background: var(--paper);
-            color: var(--ink);
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            line-height: 1.5;
-        }
-        button, input, select, textarea { font: inherit; }
-        .app-shell { min-height: 100vh; }
-        .topbar {
-            height: 76px;
-            padding: 0 clamp(20px, 5vw, 72px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--navy);
-            color: white;
-        }
-        .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.4px; }
-        .brand-mark {
-            width: 38px; height: 38px; display: grid; place-items: center;
-            border-radius: 12px; background: var(--yellow); color: var(--navy);
-            font-size: 19px; font-weight: 900;
-        }
-        .brand small { display: block; color: #aab7c8; font-size: 10px; font-weight: 600; letter-spacing: 1.7px; text-transform: uppercase; }
-        .topbar-right { display: flex; align-items: center; gap: 12px; color: #c4cfdd; font-size: 13px; }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #58c99a; box-shadow: 0 0 0 4px rgba(88,201,154,.13); }
-        main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 42px 0 70px; }
-        .welcome { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 28px; }
-        .eyebrow { color: #9a7a1c; font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
-        h1 { margin: 7px 0 5px; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -1.4px; }
-        .welcome p { margin: 0; color: var(--muted); font-size: 14px; }
-        .date-chip { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: white; color: #66758a; font-size: 12px; white-space: nowrap; }
-        .notice { margin-bottom: 20px; padding: 14px 17px; border-radius: 12px; font-size: 14px; font-weight: 650; }
-        .success { color: #126b49; background: #e8f6ef; border: 1px solid #c9ead9; }
-        .error { color: #a73535; background: #fff0ef; border: 1px solid #f4d3d0; }
-        .hero-card {
-            position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center;
-            min-height: 205px; padding: 32px 38px; border-radius: 22px;
-            background: linear-gradient(115deg, #14243b 0%, #203956 100%); color: white; box-shadow: var(--shadow);
-        }
-        .hero-card:after {
-            content: ""; position: absolute; width: 280px; height: 280px; right: 11%; top: -155px;
-            border: 1px solid rgba(255,255,255,.12); border-radius: 50%;
-            box-shadow: 0 0 0 35px rgba(255,255,255,.025), 0 0 0 75px rgba(255,255,255,.02);
-        }
-        .hero-copy { position: relative; z-index: 1; max-width: 570px; }
-        .hero-copy span { color: var(--yellow); font-size: 11px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; }
-        .hero-copy h2 { margin: 10px 0 8px; font-size: clamp(23px, 3vw, 30px); letter-spacing: -.8px; }
-        .hero-copy p { margin: 0; max-width: 490px; color: #c3cfdd; font-size: 14px; }
-        .hero-symbol { position: relative; z-index: 1; width: 112px; height: 112px; display: grid; place-items: center; border: 1px solid rgba(245,200,76,.4); border-radius: 28px; color: var(--yellow); font-size: 48px; transform: rotate(7deg); }
-        .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 36px 0 16px; }
-        .section-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.45px; }
-        .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-        .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-        .panel { min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: 0 5px 18px rgba(22,36,57,.035); }
-        .panel-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 19px; }
-        .panel-icon { flex: 0 0 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #fff6d9; color: #99751b; font-size: 19px; }
-        .panel-head h3 { margin: 1px 0 3px; font-size: 15px; letter-spacing: -.2px; }
-        .panel-head p { margin: 0; color: var(--muted); font-size: 12px; }
-        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .field { min-width: 0; }
-        .field.full { grid-column: 1 / -1; }
-        label { display: block; margin: 0 0 6px; color: #59677a; font-size: 11px; font-weight: 750; }
-        input, select, textarea {
-            width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #dfe5ec; border-radius: 10px;
-            outline: none; background: #fbfcfd; color: var(--ink); font-size: 13px; transition: border-color .18s, box-shadow .18s;
-        }
-        input::placeholder, textarea::placeholder { color: #a1acb9; }
-        input:focus, select:focus, textarea:focus { border-color: #d9b33f; box-shadow: 0 0 0 3px rgba(245,200,76,.17); background: white; }
-        .primary-btn {
-            display: inline-flex; justify-content: center; align-items: center; gap: 8px; width: 100%; margin-top: 15px;
-            padding: 11px 15px; border: 0; border-radius: 10px; background: var(--navy); color: white;
-            font-size: 12px; font-weight: 750; cursor: pointer; transition: background .18s, transform .18s;
-        }
-        .primary-btn:hover { background: #263d5b; transform: translateY(-1px); }
-        .primary-btn.accent { background: var(--yellow); color: #263248; }
-        .primary-btn.accent:hover { background: var(--yellow-dark); }
-        .primary-btn:disabled { opacity: .6; cursor: wait; transform: none; }
-        .wide-panel { grid-column: 1 / -1; }
-        .inline-form { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 10px; align-items: end; }
-        .inline-form .primary-btn { width: auto; min-width: 145px; margin: 0; }
-        .result-line { margin-top: 14px; padding: 13px 15px; border-radius: 10px; background: #f4f7fa; color: #34445b; font-size: 13px; font-weight: 650; }
-        .table-wrap { overflow-x: auto; margin-top: 17px; border: 1px solid var(--line); border-radius: 12px; }
-        table { width: 100%; border-collapse: collapse; min-width: 650px; font-size: 12px; }
-        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
-        th { background: #f7f9fb; color: #66758a; font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
-        td { color: #3b4a5e; }
-        tr:last-child td { border-bottom: 0; }
-        .ai-panel { background: linear-gradient(145deg, #fff 0%, #fffdf5 100%); }
-        .ai-panel .panel-icon { background: #fff0bd; }
-        textarea { min-height: 100px; resize: vertical; }
-        .ai-response { min-height: 54px; margin-top: 13px; padding: 14px; border: 1px dashed #d8dfe7; border-radius: 11px; background: rgba(255,255,255,.8); color: #69788b; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-        footer { padding: 22px 20px; border-top: 1px solid var(--line); color: #8793a2; text-align: center; font-size: 11px; }
-        footer strong { color: #536176; }
-        @media (max-width: 760px) {
-            main { width: min(100% - 28px, 600px); padding-top: 28px; }
-            .topbar { height: 66px; padding: 0 18px; }
-            .welcome { align-items: flex-start; flex-direction: column; }
-            .hero-card { min-height: 190px; padding: 25px; }
-            .hero-symbol { width: 76px; height: 76px; border-radius: 21px; font-size: 34px; }
-            .module-grid { grid-template-columns: 1fr; }
-            .wide-panel { grid-column: auto; }
-            .inline-form { grid-template-columns: 1fr; }
-            .inline-form .primary-btn { width: 100%; }
-        }
-        @media (max-width: 440px) {
-            .topbar-right { font-size: 0; }
-            .topbar-right .status-dot { margin-right: 3px; }
-            .hero-symbol { display: none; }
-            .panel { padding: 19px; }
-            .field-grid { grid-template-columns: 1fr; }
-            .field.full { grid-column: auto; }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
 <body>
 <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="Digital Bank home">
+            <span class="brand-mark" aria-hidden="true">D</span>
+            <span>Digital Bank<small>Banking, made clear</small></span>
+        </a>
+        <div class="nav-label">Workspace</div>
+        <nav class="primary-nav" aria-label="Dashboard sections">
+            <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+            <a class="nav-link" href="#accounts"><span class="nav-icon" aria-hidden="true">＋</span>Accounts</a>
+            <a class="nav-link" href="#payments"><span class="nav-icon" aria-hidden="true">⇄</span>Payments</a>
+            <a class="nav-link" href="#activity"><span class="nav-icon" aria-hidden="true">▤</span>Activity</a>
+            <a class="nav-link" href="#insights"><span class="nav-icon" aria-hidden="true">◈</span>Insights</a>
+            <a class="nav-link" href="#assistant"><span class="nav-icon" aria-hidden="true">✧</span>Assistant</a>
+        </nav>
+        <div class="sidebar-note"><span class="secure-icon" aria-hidden="true">✓</span><div><strong>Secure demo</strong><span>Portfolio environment</span></div></div>
+    </aside>
+
+    <div class="workspace">
     <header class="topbar">
-        <div class="brand">
-            <div class="brand-mark">D</div>
-            <div>Digital Bank<small>Banking made clearer</small></div>
-        </div>
-        <div class="topbar-right"><span class="status-dot"></span> Demo environment</div>
+        <a class="brand mobile-brand" href="#overview"><span class="brand-mark" aria-hidden="true">D</span><span>Digital Bank</span></a>
+        <div class="breadcrumb">Personal banking <span>/</span> Overview</div>
+        <div class="topbar-right"><span class="status-dot"></span><span>Demo environment</span></div>
     </header>
 
-    <main>
+    <main id="overview">
         <section class="welcome">
             <div>
-                <div class="eyebrow">Your finances, in one place</div>
-                <h1>Banking dashboard</h1>
-                <p>Manage accounts, move funds, and explore your banking activity.</p>
+            <div class="eyebrow">PERSONAL BANKING</div>
+            <h1>Your banking overview</h1>
+            <p>Everything you need to manage accounts and move money, in one place.</p>
             </div>
             <div class="date-chip">✦ &nbsp; Secure demo workspace</div>
         </section>
 
-        <div id="feedback" class="notice" role="status" hidden></div>
+        <div id="feedback" class="notice" role="status" aria-live="polite" hidden></div>
 
-        <section class="hero-card">
+        <section class="hero-card" aria-label="Welcome">
             <div class="hero-copy">
-                <span>Digital banking experience</span>
-                <h2>Simple tools. Clear overview.</h2>
-                <p>Open an account, manage deposits and transfers, review transaction history, or get help from the AI banking assistant.</p>
+                <span>YOUR MONEY, MADE SIMPLE</span>
+                <h2>Good to see you.</h2>
+                <p>Choose an account service, move funds, or review recent activity. Your banking tools are ready when you are.</p>
+                <div class="hero-links"><a href="#accounts">Open an account <span aria-hidden="true">↗</span></a><a href="#payments">Make a transfer <span aria-hidden="true">→</span></a></div>
             </div>
             <div class="hero-symbol" aria-hidden="true">↗</div>
         </section>
 
-        <div class="section-heading">
-            <div><h2>Banking services</h2><p>Choose an action to get started</p></div>
+        <div class="section-heading" id="accounts">
+            <div><span class="section-kicker">ACCOUNTS &amp; MONEY</span><h2>Everyday banking</h2><p>Manage your accounts and move money with confidence.</p></div>
         </div>
 
-        <section class="module-grid">
+        <section class="module-grid" aria-label="Everyday banking tools">
             <article class="panel">
                 <div class="panel-head">
-                    <div class="panel-icon">＋</div>
+                    <div class="panel-icon" aria-hidden="true">＋</div>
                     <div><h3>Open a new account</h3><p>Create an account in a few steps</p></div>
                 </div>
                 <form action="/api/accounts" method="post" data-bank-operation="create-account">
@@ -194,7 +78,7 @@
 
             <article class="panel">
                 <div class="panel-head">
-                    <div class="panel-icon">↓</div>
+                    <div class="panel-icon" aria-hidden="true">↓</div>
                     <div><h3>Deposit funds</h3><p>Add money to an existing account</p></div>
                 </div>
                 <form action="/api/accounts/deposits" method="post" data-bank-operation="deposit">
@@ -208,7 +92,7 @@
 
             <article class="panel">
                 <div class="panel-head">
-                    <div class="panel-icon">↑</div>
+                    <div class="panel-icon" aria-hidden="true">↑</div>
                     <div><h3>Withdraw funds</h3><p>PIN verification is required</p></div>
                 </div>
                 <form action="/api/accounts/withdrawals" method="post" data-bank-operation="withdraw">
@@ -221,9 +105,9 @@
                 </form>
             </article>
 
-            <article class="panel">
+            <article class="panel" id="payments">
                 <div class="panel-head">
-                    <div class="panel-icon">⇄</div>
+                    <div class="panel-icon" aria-hidden="true">⇄</div>
                     <div><h3>Transfer money</h3><p>Send funds between accounts</p></div>
                 </div>
                 <form action="/api/transfers" method="post" data-bank-operation="transfer">
@@ -237,9 +121,9 @@
                 </form>
             </article>
 
-            <article class="panel wide-panel">
+            <article class="panel wide-panel" id="activity">
                 <div class="panel-head">
-                    <div class="panel-icon">▤</div>
+                    <div class="panel-icon" aria-hidden="true">▤</div>
                     <div><h3>Transaction statement</h3><p>Review the activity linked to an account</p></div>
                 </div>
                 <form class="inline-form" action="/api/accounts/transactions" method="get" data-bank-operation="statement">
@@ -257,9 +141,9 @@
                 </div>
             </article>
 
-            <article class="panel wide-panel">
+            <article class="panel wide-panel" id="insights">
                 <div class="panel-head">
-                    <div class="panel-icon">◈</div>
+                    <div class="panel-icon" aria-hidden="true">◈</div>
                     <div><h3>Bank analytics</h3><p>Explore aggregate balances and transfer activity</p></div>
                 </div>
                 <form class="inline-form" action="/api/analytics" method="get" data-bank-operation="analytics">
@@ -269,182 +153,30 @@
                 <div id="analyticsResult" class="result-line" hidden></div>
             </article>
 
-            <article class="panel wide-panel ai-panel">
+            <article class="panel wide-panel ai-panel" id="assistant">
                 <div class="panel-head">
-                    <div class="panel-icon">✧</div>
+                    <div class="panel-icon" aria-hidden="true">✧</div>
                     <div><h3>AI banking assistant</h3><p>Ask about banking concepts, accounts, or currencies</p></div>
                 </div>
                 <label for="aiQuestion">YOUR QUESTION</label>
                 <textarea id="aiQuestion" placeholder="For example: What is the difference between AMD and USD?"></textarea>
-                <button class="primary-btn accent" type="button" id="askAiButton" style="max-width: 190px">Ask assistant <span>→</span></button>
+                <button class="primary-btn accent ai-button" type="button" id="askAiButton">Ask assistant <span>→</span></button>
                 <div id="aiResponse" class="ai-response" aria-live="polite">Your assistant's response will appear here.</div>
             </article>
         </section>
     </main>
 
-    <footer><strong>Digital Bank</strong> · Portfolio demonstration project · Not for real financial transactions</footer>
+    <footer><strong>Digital Bank</strong><span>Portfolio demonstration project · Not for real financial transactions</span></footer>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick navigation">
+        <a class="active" href="#overview"><span aria-hidden="true">⌂</span>Home</a>
+        <a href="#accounts"><span aria-hidden="true">＋</span>Accounts</a>
+        <a href="#payments"><span aria-hidden="true">⇄</span>Payments</a>
+        <a href="#activity"><span aria-hidden="true">▤</span>Activity</a>
+    </nav>
 </div>
 
-<script>
-    const feedback = document.getElementById("feedback");
+<script th:src="@{/js/dashboard.js}" defer></script>
 
-    function showFeedback(message, success) {
-        feedback.textContent = message;
-        feedback.className = success ? "notice success" : "notice error";
-        feedback.hidden = false;
-    }
-
-    async function requestJson(url, options = {}) {
-        const response = await fetch(url, {
-            ...options,
-            headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-        });
-        const text = await response.text();
-        let body;
-        try {
-            body = text ? JSON.parse(text) : {};
-        } catch {
-            body = { message: text };
-        }
-        if (!response.ok) {
-            throw new Error(body.message || `Request failed (${response.status})`);
-        }
-        return body;
-    }
-
-    document.querySelectorAll("form[data-bank-operation]").forEach(form => {
-        form.addEventListener("submit", async event => {
-            event.preventDefault();
-            const values = Object.fromEntries(new FormData(form).entries());
-            const button = form.querySelector("button[type=submit]");
-            if (button) button.disabled = true;
-
-            try {
-                let result;
-                switch (form.dataset.bankOperation) {
-                    case "create-account":
-                        result = await requestJson("/api/accounts", {
-                            method: "POST",
-                            body: JSON.stringify({
-                                ownerName: values.ownerName,
-                                pinCode: values.pinCode,
-                                initialBalance: values.initialBalance,
-                                currency: values.currency
-                            })
-                        });
-                        form.reset();
-                        showFeedback(`${result.message}. Account number: ${result.accountNumber}`, true);
-                        break;
-                    case "deposit":
-                        result = await requestJson(`/api/accounts/${encodeURIComponent(values.accountNumber)}/deposits`, {
-                            method: "POST", body: JSON.stringify({ amount: values.amount })
-                        });
-                        showFeedback(result.message, true);
-                        form.reset();
-                        break;
-                    case "withdraw":
-                        result = await requestJson(`/api/accounts/${encodeURIComponent(values.accountNumber)}/withdrawals`, {
-                            method: "POST", body: JSON.stringify({ pinCode: values.pinCode, amount: values.amount })
-                        });
-                        showFeedback(result.message, true);
-                        form.reset();
-                        break;
-                    case "transfer":
-                        result = await requestJson("/api/transfers", {
-                            method: "POST",
-                            body: JSON.stringify({
-                                senderNumber: values.senderNumber,
-                                receiverNumber: values.receiverNumber,
-                                pinCode: values.pinCode,
-                                amount: values.amount
-                            })
-                        });
-                        showFeedback(result.message, true);
-                        form.reset();
-                        break;
-                    case "statement": {
-                        const accountNumber = values.accountNumber;
-                        result = await requestJson(`/api/accounts/${encodeURIComponent(accountNumber)}/transactions`, {
-                            method: "GET", headers: {}
-                        });
-                        document.getElementById("statementTitle").textContent = `Transaction history · ${result.accountNumber}`;
-                        const rows = document.getElementById("transactionRows");
-                        rows.replaceChildren();
-                        result.transactions.forEach(transaction => {
-                            const row = document.createElement("tr");
-                            [transaction.type, transaction.amount, transaction.senderAccountNumber || "—",
-                                transaction.receiverAccountNumber || "—", transaction.timestamp]
-                                .forEach(value => {
-                                    const cell = document.createElement("td");
-                                    cell.textContent = value;
-                                    row.appendChild(cell);
-                                });
-                            rows.appendChild(row);
-                        });
-                        document.getElementById("statementResults").hidden = false;
-                        showFeedback(`Loaded ${result.transactions.length} transaction(s).`, true);
-                        break;
-                    }
-                    case "analytics":
-                        result = await requestJson(`/api/analytics?currency=${encodeURIComponent(values.currency)}`, {
-                            method: "GET", headers: {}
-                        });
-                        const analytics = document.getElementById("analyticsResult");
-                        analytics.textContent = `Total balance in ${result.currency}: ${result.totalBalance} | Total transfers: ${result.transferCount}`;
-                        analytics.hidden = false;
-                        showFeedback("Analytics loaded.", true);
-                        break;
-                }
-            } catch (error) {
-                showFeedback(error.message, false);
-            } finally {
-                if (button) button.disabled = false;
-            }
-        });
-    });
-
-    const askAiButton = document.getElementById("askAiButton");
-    const aiQuestion = document.getElementById("aiQuestion");
-    const aiResponse = document.getElementById("aiResponse");
-
-    askAiButton.addEventListener("click", async () => {
-        const question = aiQuestion.value.trim();
-
-        if (!question) {
-            aiResponse.textContent = "Please enter a question first.";
-            aiQuestion.focus();
-            return;
-        }
-
-        askAiButton.disabled = true;
-        askAiButton.textContent = "Thinking...";
-        aiResponse.textContent = "Preparing your answer...";
-
-        try {
-            const response = await fetch("/api/ai/ask", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ question })
-            });
-
-            const answer = await response.text();
-            if (!response.ok) {
-                throw new Error(answer || `HTTP error: ${response.status}`);
-            }
-            aiResponse.textContent = answer;
-        } catch (error) {
-            aiResponse.textContent = "Unable to get a response: " + error.message;
-        } finally {
-            askAiButton.disabled = false;
-            askAiButton.innerHTML = 'Ask assistant <span>→</span>';
-        }
-    });
-
-    aiQuestion.addEventListener("keydown", event => {
-        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-            askAiButton.click();
-        }
-    });
-</script>
 </body>
 </html>

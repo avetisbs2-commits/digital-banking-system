@@ -2,6 +2,15 @@
 
 Notable changes to Digital Banking System. This changelog records verified repository functionality; it is not a statement that the application is production-ready.
 
+## [2.1.0] - Unreleased
+
+### Changed
+
+- Redesigned the Thymeleaf dashboard with desktop section navigation, mobile quick navigation, a clearer page hierarchy, and responsive banking service panels.
+- Reworked dashboard colors, typography, spacing, forms, transaction table styling, and success/error notifications using local CSS design tokens.
+- Added visible keyboard focus styles, reduced-motion support, and active-navigation and asynchronous busy states.
+- Moved dashboard styles and JavaScript from the template into `static/css/dashboard.css` and `static/js/dashboard.js` while retaining the existing banking and AI API requests.
+
 ## [2.0.0] - 2026-12-01
 
 ### Changed
@@ -12,7 +21,7 @@ Notable changes to Digital Banking System. This changelog records verified repos
 - Documented the banking and AI REST endpoints with springdoc Swagger UI and OpenAPI.
 - Set the Maven project version to `2.0.0`.
 
-## [0.1.0]
+## [0.1.0] - 2026-11-27
 
 ### Added
 
