@@ -1,8 +1,8 @@
 # Digital Banking System
 
-## v2.1.0 (unreleased)
+## v2.1.0
 
-**Status:** Prepared for release; no v2.1.0 tag or GitHub Release has been created.
+**Status:** Released.
 
 ### Dashboard updates
 

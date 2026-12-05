@@ -2,7 +2,7 @@
 
 Notable changes to Digital Banking System. This changelog records verified repository functionality; it is not a statement that the application is production-ready.
 
-## [2.1.0] - Unreleased
+## [2.1.0]
 
 ### Changed
 
